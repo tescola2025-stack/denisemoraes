@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sistema de Documentos</title>
+
+<link rel="stylesheet" href="style.css">
+
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <div class="icon">
+     📄
+    </div>
+    <h1>Sistema de Documentos</h1>
+    <p>Requerimento e Impressão</p>
+   </div>
+   <form id="loginForm">
+
+    <div class="form-group"><label for="loginUserId">Número de Usuário</label> <input type="text" id="loginUserId" placeholder="Digite seu ID de usuário" required>
+    </div>
+    <div class="form-group"><label for="loginPassword">Senha</label> <input type="password" id="loginPassword" placeholder="Digite sua senha" required>
+    </div><button type="submit" class="primary-btn">🔐 Entrar no Sistema</button>
+   </form><button class="secondary-btn" onclick="window.location.href='telacadastro.html'">✨ Faça seu cadastro</button>
+<button class="admin-btn" onclick="goToAdmin()">🔧 Painel do Administrador</button>
+
+
+
+</div>
+  <script>
+       
+        
+        
+        
+        function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = 'notification';
+    if (type === 'error') {
+        notification.classList.add('error');
+    }
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+function goToRegister() {
+    window.location.href = 'telacadastro.html';
+}
+
+    
+        
+        
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const userId = document.getElementById('loginUserId').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '🔄 Entrando...';
+            
+            try {
+                const response = await fetch(`${API_URL}/usuarios.php?action=login&userId=${encodeURIComponent(userId)}&senha=${encodeURIComponent(password)}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                   
+                    localStorage.setItem('currentUser', JSON.stringify(result.user));
+                    
+                    showNotification('✅ Login realizado com sucesso!');
+                    
+                   
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    showNotification('❌ ' + result.error, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '🔐 Entrar no Sistema';
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                showNotification('❌ Erro de conexão com o servidor!', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🔐 Entrar no Sistema';
+            }
+        });
+    </script>
+ <script>
+function goToAdmin() {
+    window.location.href = 'teladmin.html';
+}
+</script>
+
+</html>

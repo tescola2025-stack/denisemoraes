@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Administrador - Sistema de Documentos</title>
+
+    <link rel="stylesheet" href="styleadmin.css">
+
+    <style>@view-transition { navigation: auto; }</style>
+    <script src="/_sdk/data_sdk.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">🔧</div>
+            <h1>Painel do Administrador</h1>
+            <p>Acesso restrito</p>
+        </div>
+
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label for="adminUsername">Usuário Admin</label>
+                <input type="text" id="adminUsername" placeholder="Digite seu usuário" required>
+            </div>
+
+            <div class="form-group">
+                <label for="adminPassword">Senha Admin</label>
+                <input type="password" id="adminPassword" placeholder="Digite sua senha" required>
+            </div>
+             <a href="telainicialadmin.html">
+            <button type="submit" class="primary-btn">🔐 Acessar Painel</button></a>
+        </form>
+
+        <button class="secondary-btn" onclick="window.location.href='telalogin.html'">
+            ← Voltar para Login de Usuário
+        </button>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/sistema_documentos/api/';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '🔄 Verificando...';
+
+            try {
+                const response = await fetch(
+                    `${API_URL}admin.php?action=login&username=${encodeURIComponent(username)}&senha=${encodeURIComponent(password)}`
+                );
+
+                const result = await response.json();
+
+                if (result.success) {
+                    localStorage.setItem('adminUser', JSON.stringify(result.admin));
+                    showNotification('✅ Login admin realizado com sucesso!');
+
+                    setTimeout(() => {
+                        window.location.href = 'admin-dashboard.html';
+                    }, 1000);
+                } else {
+                    showNotification('❌ ' + result.error, 'error');
+                }
+
+            } catch (error) {
+                showNotification('❌ Erro de conexão com o servidor!', 'error');
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🔐 Acessar Painel';
+        });
+    </script>
+</body>
+</html>
